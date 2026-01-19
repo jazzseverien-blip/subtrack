@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SubTrack - Track your subscriptions easily">
+    <meta name="theme-color" content="#6366f1">
+    
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SubTrack">
+    
+    <title>SubTrack</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="header__title">SubTrack</h1>
+            <p class="header__subtitle">Subscription Tracker</p>
+        </header>
+
+        <!-- Payment Reminders Banner -->
+        <div class="reminders" id="remindersBanner" hidden>
+            <div class="reminders__header">
+                <span class="reminders__icon">🔔</span>
+                <span class="reminders__title">Payment Reminders</span>
+                <button class="reminders__dismiss" id="dismissReminders" aria-label="Dismiss reminders">×</button>
+            </div>
+            <div class="reminders__list" id="remindersList"></div>
+        </div>
+
+        <!-- Main Dashboard -->
+        <main class="dashboard">
+            <!-- Cost Summary -->
+            <section class="cost-summary">
+                <div class="cost-summary__card cost-summary__card--monthly">
+                    <div class="cost-summary__icon">📅</div>
+                    <div class="cost-summary__content">
+                        <span class="cost-summary__label">Monthly</span>
+                        <div class="cost-summary__amount">
+                            <span class="cost-summary__currency">$</span>
+                            <span class="cost-summary__value" id="monthlyTotal">0.00</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="cost-summary__card cost-summary__card--yearly">
+                    <div class="cost-summary__icon">📆</div>
+                    <div class="cost-summary__content">
+                        <span class="cost-summary__label">Yearly</span>
+                        <div class="cost-summary__amount">
+                            <span class="cost-summary__currency">$</span>
+                            <span class="cost-summary__value" id="yearlyTotal">0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quick Stats -->
+            <section class="stats">
+                <div class="stat-item">
+                    <span class="stat-item__value" id="activeCount">0</span>
+                    <span class="stat-item__label">Active</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-item__value" id="dueSoonCount">0</span>
+                    <span class="stat-item__label">Due Soon</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-item__value" id="avgMonthly">$0</span>
+                    <span class="stat-item__label">Avg/Sub</span>
+                </div>
+            </section>
+
+            <!-- Subscriptions List -->
+            <section class="card subscriptions">
+                <div class="subscriptions__header">
+                    <h2 class="card__title">Your Subscriptions</h2>
+                    <span id="subscriptionLimitIndicator"></span>
+                </div>
+                <div class="subscriptions__list" id="subscriptionsList">
+                    <!-- Empty State -->
+                    <div class="empty-state">
+                        <div class="empty-state__icon">📱</div>
+                        <h3 class="empty-state__title">No subscriptions yet</h3>
+                        <p class="empty-state__text">Start tracking your subscriptions by tapping the + button below</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Floating Action Button -->
+        <button class="fab" id="addButton" aria-label="Add subscription">
+            <span class="fab__icon">+</span>
+        </button>
+
+        <!-- Analytics Screen -->
+        <main class="screen" id="analyticsScreen" hidden>
+            <div class="screen__header">
+                <h2 class="screen__title">Analytics</h2>
+            </div>
+            
+            <div class="analytics">
+                <!-- Spending Overview -->
+                <section class="card">
+                    <h3 class="card__title">Spending Overview</h3>
+                    <div class="analytics__overview">
+                        <div class="analytics__stat">
+                            <span class="analytics__stat-label">Monthly Spending</span>
+                            <span class="analytics__stat-value" id="analyticsMonthly">$0.00</span>
+                        </div>
+                        <div class="analytics__stat">
+                            <span class="analytics__stat-label">Yearly Spending</span>
+                            <span class="analytics__stat-value" id="analyticsYearly">$0.00</span>
+                        </div>
+                        <div class="analytics__stat">
+                            <span class="analytics__stat-label">Daily Average</span>
+                            <span class="analytics__stat-value" id="analyticsDaily">$0.00</span>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Category Breakdown -->
+                <section class="card">
+                    <h3 class="card__title">By Category</h3>
+                    <div class="analytics__categories" id="analyticsCategories">
+                        <div class="analytics__empty">Add subscriptions to see category breakdown</div>
+                    </div>
+                </section>
+                
+                <!-- Billing Cycle Split -->
+                <section class="card">
+                    <h3 class="card__title">Billing Cycle</h3>
+                    <div class="analytics__cycles" id="analyticsCycles">
+                        <div class="analytics__cycle">
+                            <span class="analytics__cycle-label">Monthly</span>
+                            <div class="analytics__cycle-bar">
+                                <div class="analytics__cycle-fill analytics__cycle-fill--monthly" id="monthlyBar" style="width: 0%"></div>
+                            </div>
+                            <span class="analytics__cycle-count" id="monthlyCount">0</span>
+                        </div>
+                        <div class="analytics__cycle">
+                            <span class="analytics__cycle-label">Yearly</span>
+                            <div class="analytics__cycle-bar">
+                                <div class="analytics__cycle-fill analytics__cycle-fill--yearly" id="yearlyBar" style="width: 0%"></div>
+                            </div>
+                            <span class="analytics__cycle-count" id="yearlyCount">0</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Settings Screen -->
+        <main class="screen" id="settingsScreen" hidden>
+            <div class="screen__header">
+                <h2 class="screen__title">Settings</h2>
+            </div>
+            
+            <div class="settings">
+                <!-- Account Section -->
+                <section class="card">
+                    <h3 class="card__title">Account</h3>
+                    <div class="settings__item">
+                        <div class="settings__item-content">
+                            <span class="settings__item-label">Plan</span>
+                            <span class="settings__item-value" id="settingsPlan">Free</span>
+                        </div>
+                        <button class="btn btn--primary btn--small" id="settingsUpgradeBtn">Upgrade</button>
+                    </div>
+                </section>
+                
+                <!-- Data Section -->
+                <section class="card">
+                    <h3 class="card__title">Data</h3>
+                    <div class="settings__item" id="exportDataBtn">
+                        <div class="settings__item-content">
+                            <span class="settings__item-label">Export Data</span>
+                            <span class="settings__item-desc">Download your subscriptions as JSON</span>
+                        </div>
+                        <span class="settings__item-arrow">→</span>
+                    </div>
+                    <div class="settings__item settings__item--danger" id="clearDataBtn">
+                        <div class="settings__item-content">
+                            <span class="settings__item-label">Clear All Data</span>
+                            <span class="settings__item-desc">Delete all subscriptions</span>
+                        </div>
+                        <span class="settings__item-arrow">→</span>
+                    </div>
+                </section>
+                
+                <!-- About Section -->
+                <section class="card">
+                    <h3 class="card__title">About</h3>
+                    <div class="settings__item">
+                        <div class="settings__item-content">
+                            <span class="settings__item-label">Version</span>
+                            <span class="settings__item-value">1.0.0</span>
+                        </div>
+                    </div>
+                    <div class="settings__item">
+                        <div class="settings__item-content">
+                            <span class="settings__item-label">Subscriptions</span>
+                            <span class="settings__item-value" id="settingsSubCount">0</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button class="bottom-nav__item bottom-nav__item--active" data-screen="home">
+                <span class="bottom-nav__icon">🏠</span>
+                <span class="bottom-nav__label">Home</span>
+            </button>
+            <button class="bottom-nav__item" data-screen="analytics">
+                <span class="bottom-nav__icon">📊</span>
+                <span class="bottom-nav__label">Analytics</span>
+            </button>
+            <button class="bottom-nav__item" data-screen="settings">
+                <span class="bottom-nav__icon">⚙️</span>
+                <span class="bottom-nav__label">Settings</span>
+            </button>
+        </nav>
+
+        <!-- Offline Indicator -->
+        <div class="offline-indicator" id="offlineIndicator">
+            <span>You're offline</span>
+        </div>
+
+        <!-- Add Subscription Modal -->
+        <div class="modal" id="addModal">
+            <div class="modal__backdrop" id="modalBackdrop"></div>
+            <div class="modal__content">
+                <div class="modal__header">
+                    <h2 class="modal__title">Add Subscription</h2>
+                    <button class="modal__close" id="modalClose" aria-label="Close modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <form class="form" id="addSubscriptionForm" novalidate>
+                    <div class="form__group">
+                        <label class="form__label form__label--required" for="subName">Name</label>
+                        <input 
+                            type="text" 
+                            class="form__input" 
+                            id="subName" 
+                            name="name" 
+                            placeholder="e.g., Netflix, Spotify"
+                            required
+                            autocomplete="off"
+                            maxlength="100"
+                        >
+                    </div>
+
+                    <div class="form__row">
+                        <div class="form__group">
+                            <label class="form__label form__label--required" for="subPrice">Price</label>
+                            <div class="form__input-wrapper">
+                                <span class="form__input-prefix">$</span>
+                                <input 
+                                    type="number" 
+                                    class="form__input form__input--with-prefix" 
+                                    id="subPrice" 
+                                    name="price" 
+                                    placeholder="0.00"
+                                    step="0.01"
+                                    min="0.01"
+                                    max="999999.99"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div class="form__group">
+                            <label class="form__label" for="subBillingCycle">Billing Cycle</label>
+                            <select class="form__select" id="subBillingCycle" name="billingCycle" required>
+                                <option value="monthly">Monthly</option>
+                                <option value="yearly">Yearly</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form__group">
+                        <label class="form__label form__label--required" for="subNextPayment">Next Payment Date</label>
+                        <input 
+                            type="date" 
+                            class="form__input" 
+                            id="subNextPayment" 
+                            name="nextPaymentDate"
+                            required
+                        >
+                    </div>
+
+                    <div class="form__group">
+                        <label class="form__label" for="subCategory">Category</label>
+                        <select class="form__select" id="subCategory" name="category" required>
+                            <option value="streaming">Streaming</option>
+                            <option value="music">Music</option>
+                            <option value="gaming">Gaming</option>
+                            <option value="software">Software</option>
+                            <option value="cloud">Cloud Storage</option>
+                            <option value="news">News & Media</option>
+                            <option value="fitness">Fitness</option>
+                            <option value="education">Education</option>
+                            <option value="utilities">Utilities</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form__actions">
+                        <button type="button" class="btn btn--secondary" id="cancelBtn">Cancel</button>
+                        <button type="submit" class="btn btn--primary">Add Subscription</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Upgrade Modal -->
+        <div class="modal" id="upgradeModal">
+            <div class="modal__backdrop" id="upgradeModalBackdrop"></div>
+            <div class="modal__content upgrade-modal">
+                <button class="modal__close" id="upgradeModalClose" aria-label="Close modal">
+                    <span>&times;</span>
+                </button>
+                
+                <div class="upgrade-modal__icon">👑</div>
+                <h2 class="upgrade-modal__title">Upgrade to Pro</h2>
+                <p class="upgrade-modal__subtitle">You've reached the free limit of 5 subscriptions</p>
+                
+                <div class="upgrade-modal__features">
+                    <div class="upgrade-feature">
+                        <span class="upgrade-feature__icon">✓</span>
+                        <span class="upgrade-feature__text">Unlimited subscriptions</span>
+                    </div>
+                    <div class="upgrade-feature">
+                        <span class="upgrade-feature__icon">✓</span>
+                        <span class="upgrade-feature__text">Advanced analytics</span>
+                    </div>
+                    <div class="upgrade-feature">
+                        <span class="upgrade-feature__icon">✓</span>
+                        <span class="upgrade-feature__text">Export your data</span>
+                    </div>
+                    <div class="upgrade-feature">
+                        <span class="upgrade-feature__icon">✓</span>
+                        <span class="upgrade-feature__text">Priority support</span>
+                    </div>
+                </div>
+                
+                <div class="upgrade-modal__actions">
+                    <button class="btn btn--primary btn--large" id="upgradeBtn">
+                        Upgrade to Pro
+                    </button>
+                    <button class="btn btn--text" id="upgradeLaterBtn">
+                        Maybe later
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
